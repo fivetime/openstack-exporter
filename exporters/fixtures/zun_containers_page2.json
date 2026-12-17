@@ -1,0 +1,19 @@
+{
+  "containers": [
+    {
+      "uuid": "2d0a6e60-7e77-4d3e-9c2c-5f3a4d9e0a03",
+      "name": "api",
+      "project_id": "f0e1d2c3b4a5968778695a4b3c2d1e0f",
+      "user_id": "6e2d2f7a1b4c5d6e9f0a1b2c3d4e5f6a",
+      "image": "python:3.13",
+      "status": "Error",
+      "status_reason": "The image could not be pulled",
+      "task_state": "image_pulling",
+      "host": "zun-worker5.cloud.local",
+      "cpu": 1.0,
+      "memory": "1024M",
+      "restart_policy": {"Name": "no", "MaximumRetryCount": "0"}
+    }
+  ],
+  "next": null
+}

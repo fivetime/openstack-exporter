@@ -137,13 +137,17 @@ var fixtures map[string]string = map[string]string{
 	"/designate/v2/zones": "designate_zones",
 	"/designate/v2/zones/a86dba58-0043-4cc6-a1bb-69d5e86f3ca3/recordsets": "designate_recordsets",
 	"/database/": "trove_api_discovery",
-	"/database/mgmt/instances?include_clustered=True&deleted=False":                  "trove_instances",
-	"/database/mgmt/instances?include_clustered=True&deleted=False&limit=2&marker=2": "trove_instances_page2",
-	"/database/mgmt/clusters?deleted=False":                                          "trove_clusters",
-	"/orchestration/":                                                                "heat_api_discovery",
-	"/orchestration/stacks":                                                          "heat_stacks",
-	"/placement/":                                                                    "placement_api_discovery",
-	"/placement/resource_providers":                                                  "resource_providers",
+	"/database/mgmt/instances?include_clustered=True&deleted=False":                                  "trove_instances",
+	"/database/mgmt/instances?include_clustered=True&deleted=False&limit=2&marker=2":                 "trove_instances_page2",
+	"/database/mgmt/clusters?deleted=False":                                                          "trove_clusters",
+	"/container/v1/services":                                                                         "zun_services",
+	"/container/v1/containers?all_projects=True":                                                     "zun_containers",
+	"/container/v1/containers?all_projects=True&limit=2&marker=1c9f5d5f-6d66-4c2d-8b1b-4e2f3c8d9f02": "zun_containers_page2",
+	"/container/v1/capsules?all_projects=True":                                                       "zun_capsules",
+	"/orchestration/":               "heat_api_discovery",
+	"/orchestration/stacks":         "heat_stacks",
+	"/placement/":                   "placement_api_discovery",
+	"/placement/resource_providers": "resource_providers",
 	"/placement/resource_providers/b985be15-99bf-4baf-9ef7-3ef166cd7f31/inventories": "resource_provider_1_inventory",
 	"/placement/resource_providers/328c9f0a-5a3c-4ad6-9347-689eb7632d7b/inventories": "resource_provider_2_inventory",
 	"/placement/resource_providers/b985be15-99bf-4baf-9ef7-3ef166cd7f31/usages":      "resource_provider_1_usage",
@@ -242,4 +246,5 @@ func TestOpenStackSuites(t *testing.T) {
 	suite.Run(t, &PlacementTestSuite{BaseOpenStackTestSuite: BaseOpenStackTestSuite{ServiceName: "placement"}})
 	suite.Run(t, &ManilaTestSuite{BaseOpenStackTestSuite: BaseOpenStackTestSuite{ServiceName: "sharev2"}})
 	suite.Run(t, &ObjectStoreTestSuite{BaseOpenStackTestSuite: BaseOpenStackTestSuite{ServiceName: "object-store"}})
+	suite.Run(t, &ZunTestSuite{BaseOpenStackTestSuite: BaseOpenStackTestSuite{ServiceName: "container"}})
 }

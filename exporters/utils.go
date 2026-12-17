@@ -36,6 +36,7 @@ var serviceCatalogTypesByExporterService = map[string][]string{
 	"orchestration":   {"orchestration"},
 	"placement":       {"placement"},
 	"sharev2":         {"shared-file-system", "sharev2"},
+	"container":       {"container", "application-container"},
 }
 
 func AuthenticatedClientV2(opts *clientconfigv2.ClientOpts, transport http.RoundTripper) (*gophercloudv2.ProviderClient, error) {
@@ -143,9 +144,8 @@ func NewServiceClientV2(service string, opts *clientconfigv2.ClientOpts, transpo
 		return openstackv2.NewBareMetalV1(pClient, eo)
 	case "compute":
 		return openstackv2.NewComputeV2(pClient, eo)
-	// NOTE: Intentionally disabled here: openstack-exporter has no "container" exporter.
-	// case "container":
-	// 	return openstackv2.NewContainerV1(pClient, eo)
+	case "container":
+		return newZunClientV2(pClient, eo)
 	case "container-infra":
 		return openstackv2.NewContainerInfraV1(pClient, eo)
 	case "database":
@@ -327,4 +327,34 @@ func isServiceAvailable(providerClient *gophercloudv2.ProviderClient, endpointOp
 func IsExporterNameValid(service string) bool {
 	_, ok := serviceCatalogTypesByExporterService[service]
 	return ok
+}
+
+// newZunClientV2 is a client of Zun. gophercloud's NewContainerV1 looks for
+// the catalog type "application-container"; Zun registers itself as
+// "container" (devstack, openstack-helm, kolla), so both are tried, in the
+// order of serviceCatalogTypesByExporterService. Zun's endpoint usually ends
+// in /v1; when it does not, /v1 is added.
+func newZunClientV2(pClient *gophercloudv2.ProviderClient, eo gophercloudv2.EndpointOpts) (*gophercloudv2.ServiceClient, error) {
+	var lastErr error
+	for _, serviceType := range serviceCatalogTypesByExporterService["container"] {
+		opts := eo
+		opts.ApplyDefaults(serviceType)
+		endpoint, err := pClient.EndpointLocator(opts)
+		if err != nil {
+			lastErr = err
+			continue
+		}
+		endpoint = strings.TrimSuffix(endpoint, "/") + "/"
+		resourceBase := endpoint
+		if !strings.HasSuffix(endpoint, "/v1/") {
+			resourceBase = endpoint + "v1/"
+		}
+		return &gophercloudv2.ServiceClient{
+			ProviderClient: pClient,
+			Endpoint:       endpoint,
+			ResourceBase:   resourceBase,
+			Type:           "container",
+		}, nil
+	}
+	return nil, lastErr
 }

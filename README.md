@@ -156,6 +156,8 @@ Flags:
                                  Disable the placement service exporter in strict mode
       --[no-]disable-service.sharev2
                                  Disable the sharev2 service exporter in strict mode
+      --[no-]disable-service.container
+                                 Disable the container service exporter in strict mode
       --[no-]web.systemd-socket  Use systemd socket activation listeners instead of port listeners (Linux only).
       --web.listen-address=:9180 ...
                                  Addresses on which to expose metrics and web interface. Repeatable for multiple addresses.
@@ -1427,6 +1429,11 @@ openstack_trove_total_instances 3
 # HELP openstack_trove_up up
 # TYPE openstack_trove_up gauge
 openstack_trove_up 1
+openstack_zun_agent_state| adminState="enabled",forced_down="false",hostname="zun-worker4.cloud.local",id="17",service="zun-compute",zone="nova" |0 (float)| Zun service (zun-compute) state as zun-api judges it from its last report (1=up, 0=down)
+openstack_zun_total_containers| |3 (float)| Containers of all projects
+openstack_zun_container_status| host="zun-worker4.cloud.local",name="web-1",project_id="ac19c812536b4b06bd8c394353d683f3",status="Running",task_state="",uuid="0b8f4c4e-5c55-4b1c-9a0a-3d1f2b7c8e01" |2 (float)| Container status (0=Creating, 1=Created, 2=Running, 3=Stopped, 4=Paused, 5=Restarting, 6=Rebuilding, 7=Deleting, 8=Deleted, 9=Dead, 10=Unknown, 11=Error); host needs the policy container:get_one:host (admin by default)
+openstack_zun_total_capsules| |1 (float)| Capsules of all projects
+openstack_zun_capsule_status| host="zun-worker4.cloud.local",name="pod-a",project_id="ac19c812536b4b06bd8c394353d683f3",status="Running",uuid="3e1b7f71-8f88-4e4f-ad3d-6a4b5e0f1b04" |1 (float)| Capsule status (0=Pending, 1=Running, 2=Succeeded, 3=Failed, 4=Unknown)
 # HELP openstack_heat_stack_status stack_status
 # TYPE openstack_heat_stack_status gauge
 openstack_heat_stack_status{id="0009e826-5ad0-4310-994c-d3d2151eb6fd",name="demo-stack1",project_id="0cbd49cbf76d405d9c86562e1d579bd3",status="UPDATE_COMPLETE"} 11

@@ -1,0 +1,17 @@
+{
+  "capsules": [
+    {
+      "uuid": "3e1b7f71-8f88-4e4f-ad3d-6a4b5e0f1b04",
+      "name": "pod-a",
+      "project_id": "ac19c812536b4b06bd8c394353d683f3",
+      "user_id": "5d1c1e6f0a3b4c4d8e9f0a1b2c3d4e5f",
+      "status": "Running",
+      "status_reason": null,
+      "host": "zun-worker4.cloud.local",
+      "cpu": 1.0,
+      "memory": "1024M",
+      "restart_policy": {"Name": "always"}
+    }
+  ],
+  "next": null
+}
