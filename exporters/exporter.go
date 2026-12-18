@@ -41,7 +41,7 @@ const (
 	TERABYTE
 )
 
-var SupportedExporters = []string{"network", "compute", "image", "volume", "identity", "object-store", "load-balancer", "container-infra", "dns", "baremetal", "gnocchi", "database", "orchestration", "placement", "sharev2", "container"}
+var SupportedExporters = []string{"network", "compute", "image", "volume", "identity", "object-store", "load-balancer", "container-infra", "dns", "baremetal", "gnocchi", "database", "orchestration", "placement", "sharev2", "container", "instance-ha"}
 
 type OpenStackExporter interface {
 	prometheus.Collector
@@ -375,6 +375,8 @@ func NewExporter(name, prefix, cloud string, disabledMetrics []string, endpointT
 		exporter, err = NewManilaExporter(&exporterConfig, logger)
 	case "container":
 		exporter, err = NewZunExporter(&exporterConfig, logger)
+	case "instance-ha":
+		exporter, err = NewMasakariExporter(&exporterConfig, logger)
 	default:
 		return nil, fmt.Errorf("couldn't find a handler for %s exporter", name)
 	}
