@@ -574,7 +574,7 @@ notifications | type, status | Notification counts in the selected window, inclu
 notification | notification_uuid, source_host_uuid, type, status | Notification information, value 1.
 notification_generated_timestamp_seconds | same as notification | Notification generation time as Unix seconds.
 notification_updated_timestamp_seconds | same as notification | Last notification update as Unix seconds, when present.
-notification_oldest_pending_age_seconds | type | Age of the oldest new/running/error notification; 0 when none are pending.
+notification_oldest_pending_age_seconds | type | Age of the oldest new/running/error notification, from its created_at; 0 when none are pending.
 vmoves | type, status | VM move counts for the selected host notifications; requires API 1.3.
 vmove | id, notification_uuid, instance_uuid, source_host, dest_host, type, status | VM move information, value 1; requires API 1.3.
 vmove_start_timestamp_seconds | same as vmove | Start time as Unix seconds, when present.

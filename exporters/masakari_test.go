@@ -16,6 +16,7 @@ import (
 	"github.com/alecthomas/kingpin/v2"
 	"github.com/gophercloud/gophercloud/v2"
 	openstack "github.com/gophercloud/gophercloud/v2/openstack"
+	"github.com/gophercloud/gophercloud/v2/openstack/instanceha/v1/notifications"
 	"github.com/gophercloud/gophercloud/v2/openstack/instanceha/v1/segments"
 	"github.com/prometheus/client_golang/prometheus"
 	dto "github.com/prometheus/client_model/go"
@@ -520,5 +521,41 @@ func TestMasakariHostsDoNotExposeControlAttributes(t *testing.T) {
 				}
 			}
 		}
+	}
+}
+
+// generated_time comes from the sender's clock, so the age is taken from
+// created_at, which the Masakari API sets.
+func TestMasakariPendingAgeUsesServerTime(t *testing.T) {
+	now := time.Date(2026, 12, 18, 12, 0, 0, 0, time.UTC)
+	exporter, _ := masakariTestExporter(t, masakariFixtureHandler(t, "", 0), nil, false)
+	age := func(created time.Time) float64 {
+		ch := make(chan prometheus.Metric, 100)
+		exporter.emitNotifications(ch, []notifications.Notification{{
+			UUID: "n", Type: "VM", Status: "running",
+			GeneratedTime: gophercloud.JSONRFC3339MilliNoZ(now.Add(-5 * time.Hour)),
+			CreatedAt:     gophercloud.JSONRFC3339MilliNoZ(created),
+		}}, now)
+		close(ch)
+		for metric := range ch {
+			if metric.Desc() != exporter.Metrics["notification_oldest_pending_age_seconds"].Metric {
+				continue
+			}
+			var m dto.Metric
+			if err := metric.Write(&m); err != nil {
+				t.Fatal(err)
+			}
+			if m.GetLabel()[0].GetValue() == "VM" {
+				return m.GetGauge().GetValue()
+			}
+		}
+		t.Fatal("no pending age for VM")
+		return 0
+	}
+	if got := age(now.Add(-time.Minute)); got != 60 {
+		t.Errorf("age from created_at: expected 60, got %v", got)
+	}
+	if got := age(time.Time{}); got != 5*3600 {
+		t.Errorf("age without created_at: expected %v, got %v", 5*3600, got)
 	}
 }

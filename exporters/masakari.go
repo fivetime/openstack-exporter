@@ -278,11 +278,15 @@ func (exporter *MasakariExporter) emitNotifications(ch chan<- prometheus.Metric,
 		generated := time.Time(item.GeneratedTime)
 		if !generated.IsZero() {
 			exporter.emit(ch, "notification_generated_timestamp_seconds", float64(generated.Unix()), labels...)
-			if slices.Contains(masakariOpenStatuses, item.Status) {
-				age := now.Sub(generated).Seconds()
-				if age > oldest[item.Type] {
-					oldest[item.Type] = age
-				}
+		}
+		if slices.Contains(masakariOpenStatuses, item.Status) {
+			// The sender sets generated_time; its clock may be off.
+			since := time.Time(item.CreatedAt)
+			if since.IsZero() {
+				since = generated
+			}
+			if !since.IsZero() {
+				oldest[item.Type] = max(oldest[item.Type], now.Sub(since).Seconds())
 			}
 		}
 		updated := time.Time(item.UpdatedAt)
